@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Noem Chatbot (GitHub Pages)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    html, body { height: 100%; margin: 0; }
+    #bot-container { width: 100%; height: 100vh; }
+    /* optional: keep the chat nice and flush in the iframe */
+  </style>
+</head>
+<body>
+  <div id="bot-container"></div>
+
+  <!-- Noem ChatBot library -->
+  <script src="https://app.noem.ai/js/ChatBot.js"></script>
+
+  <script>
+    /*************  TODO #1 — Your Noem API key  *************/
+    const NOEM_API_KEY = "NjhhYjNmZmNjYzBiZTdiNjk3ODA0YWZk";
+
+    /*************  TODO #2 — Webhook to email you leads  *************/
+    // Use a Zapier "Catch Hook" URL, Make.com webhook, or your own endpoint.
+    const LEAD_WEBHOOK_URL = "YOUR_ZAPIER_OR_WEBHOOK_URL_HERE";
+
+    // purely optional: some webhooks like receiving a 'to' email explicitly
+    const OWNER_EMAIL = "you@example.com";
+
+    /*************  User object (optional)  *************
+     * If you know the visitor (e.g., logged-in customers), fill this.
+     * If not, leave fields null and let the bot collect their info via its flow.
+     * NOTE: If the bot needs to email the *user*, you must provide user.email here
+     * or have the bot collect it in conversation.
+     ****************************************************/
+    const currentUser = {
+      userId: null,           // e.g., "12345" or their email; null for anonymous
+      displayName: "user",    // e.g., "Alex"
+      profilePic: null,       // e.g., "https://example.com/avatar.png"
+      email: null             // REQUIRED if you want the bot to email the user directly
+      // You can add custom fields that your bot logic might read.
+    };
+
+    // Bot UI options
+    const nbOptions = {
+      inputMessagePlaceHolderText: "Type your message here...",
+      disableCSS: false,
+      disableFabButton: true // inline embed only (no floating FAB)
+    };
+
+    // Mount bot inline in #bot-container
+    const bot = new ChatBot(
+      NOEM_API_KEY,
+      currentUser,
+      "bot-container",
+      nbOptions
+    );
+
+    /***************************************************************
+     * Send captured leads to your webhook so you get EMAIL alerts.
+     * This handler depends on the event name/payload your bot fires.
+     * Common patterns are "lead_captured", "form_submitted", or
+     * a custom event. If Noem uses a different event name, change it.
+     ***************************************************************/
+    bot.onEventTriggered = (event, data) => {
+      console.log("[Noem Event]", event, data);
+
+      // Adjust this condition to the actual event name your bot emits
+      const looksLikeLead =
+        (event && event.toLowerCase().includes("lead")) ||
+        (data && (data.email || data.userEmail || data.contactEmail));
+
+      if (looksLikeLead && LEAD_WEBHOOK_URL) {
+        // Build a clean payload for your email Zap/endpoint
+        const payload = {
+          event,
+          ownerEmail: OWNER_EMAIL,
+          // Try common lead fields; keep what you have, drop what you don't
+          name: data?.name || data?.fullName || data?.displayName || currentUser?.displayName || "",
+          email: data?.email || data?.userEmail || "",
+          phone: data?.phone || data?.phoneNumber || "",
+          company: data?.company || "",
+          message: data?.message || data?.notes || "",
+          timestamp: new Date().toISOString(),
+          // Include raw in case you want to map fields later in Zapier
+          raw: data || {}
+        };
+
+        fetch(LEAD_WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        }).then(() => {
+          console.log("Lead forwarded to webhook");
+        }).catch(err => {
+          console.warn("Lead webhook failed:", err);
+        });
+      }
+    };
+
+    bot.init();
+  </script>
+</body>
+</html>
