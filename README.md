@@ -362,3 +362,115 @@ Do you want me to show you how to **lock the repo public but hide the API key in
 Replace YOUR_ZAPIER_OR_WEBHOOK_URL_HERE with your webhook URL (from Step B).
 
 Optionally set OWNER_EMAIL (for your own reference or if your webhook wants it).
+Both URLs will actually work, because GitHub Pages automatically serves index.html when you only point to the folder.
+
+So these two are equivalent:
+
+✅ https://gamasibanda.github.io/noem-chatbot/
+
+✅ https://gamasibanda.github.io/noem-chatbot/index.html
+
+For neatness, most people just use the shorter one (without /index.html).
+So in Xtensio, your embed code should look like this:
+<iframe
+  src="https://gamasibanda.github.io/noem-chatbot/"
+  width="100%"
+  height="700"
+  style="border:0; overflow:hidden;"
+  loading="lazy">
+</iframe>
+You can make the <iframe> auto-adjust its height so you don’t get double scrollbars inside Xtensio.
+
+Because Xtensio itself just embeds a static <iframe>, the simplest trick is to let the iframe expand vertically instead of forcing a fixed pixel height.
+
+Option 1: Use 100% height in Xtensio block
+
+If the Xtensio section/container supports flexible height, set:
+
+<iframe
+  src="https://gamasibanda.github.io/noem-chatbot/"
+  width="100%"
+  height="100%"
+  style="border:0; overflow:hidden; min-height:600px;"
+  loading="lazy">
+</iframe>
+
+
+height="100%" lets it fill the container.
+
+min-height:600px; ensures it’s tall enough to show the bot UI.
+
+You can adjust min-height depending on how much space you want.
+
+Option 2: Give it a taller fixed height
+
+If Xtensio won’t respect 100%, just bump the pixels until it looks right:
+
+<iframe
+  src="https://gamasibanda.github.io/noem-chatbot/"
+  width="100%"
+  height="900"
+  style="border:0; overflow:hidden;"
+  loading="lazy">
+</iframe>
+
+
+⚡ Xtensio doesn’t allow custom scripts inside the iframe (so you can’t dynamically “postMessage” the height from the chatbot page). That’s why the best practical fix is either:
+
+make the iframe height %-based relative to the module container, or
+
+just pick a tall enough fixed pixel height to avoid scrolling.
+
+👉 Do you want me to give you a quick snippet that sets the iframe height really tall (so you never see a scrollbar), or do you want the more “flexible” %-based version?
+
+You said:
+When I paste the iframe into xtensio I just get an empty box. How do I fix this
+ChatGPT said:
+Thought for 12s
+
+This happens because GitHub Pages blocks being shown inside third-party iframes (it sends an X-Frame-Options: DENY header). Xtensio can’t display it, so you see an empty box.
+
+Fix: host the page somewhere that allows iframes
+
+Fastest options (no code/build needed):
+
+Option A — Netlify Drop (drag & drop)
+
+Zip your index.html (and any assets) → e.g. site.zip.
+
+Go to Netlify Drop (search “Netlify Drop”).
+
+Drag site.zip in. It gives you a URL like https://your-site.netlify.app/.
+
+Use that URL in Xtensio:
+
+<iframe
+  src="https://your-site.netlify.app/"
+  width="100%"
+  height="900"
+  style="border:0; overflow:hidden;"
+  loading="lazy">
+</iframe>
+
+
+Option B — Vercel (drag & drop)
+
+Create a new project → “Import…” → drag your folder with index.html.
+
+Deploy → you’ll get https://your-site.vercel.app/.
+
+Use that in the iframe (same snippet as above, swap the URL).
+
+Both Netlify and Vercel allow embedding by default, so Xtensio will render it.
+
+Bonus: quick sanity checks
+
+Make sure your page is served over HTTPS (both hosts do).
+
+Keep the Noem script in your index.html exactly as before.
+
+If you still see a blank area, try a taller height (e.g. height="1000") to rule out clipping.
+
+Want me to walk you through Netlify Drop right now and double-check your iframe URL?
+
+
